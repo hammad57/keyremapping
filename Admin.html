@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+
+    <div class="container mt-4">
+        <h1 class="mb-4">Admin Dashboard</h1>
+
+        <div class="row text-center mb-4">
+            <div class="col-md-6">
+                <div class="card text-white bg-primary shadow">
+                    <div class="card-body">
+                        <h3>Registered Users</h3>
+                        <h2 id="regUserCount">0</h2> </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card text-white bg-secondary shadow">
+                    <div class="card-body">
+                        <h3>Dummy Users (Not Signed Up)</h3>
+                        <h2 id="dummyUserCount">0</h2> </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-5">
+            <div class="col-md-6">
+                <canvas id="gmailGraph"></canvas>
+            </div>
+            <div class="col-md-6">
+                <canvas id="usernameGraph"></canvas>
+            </div>
+        </div>
+
+        <h3>User Management</h3>
+        <table class="table table-bordered table-striped bg-white shadow mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>Profile</th> <th>Username / Email</th>
+                    <th>Mobile / Password</th> <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCiiFr8NmPEsivfU6BFFLjQIQ5Uf-1UXVg", // [cite: 57]
+            authDomain: "dailytasktracker-1851b.firebaseapp.com", // [cite: 58]
+            databaseURL: "https://dailytasktracker-1851b-default-rtdb.firebaseio.com", // [cite: 59]
+            projectId: "dailytasktracker-1851b" // [cite: 60]
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Fetching Data to show in Table & Graph [cite: 41]
+        const usersRef = ref(db, 'users/');
+        onValue(usersRef, (snapshot) => {
+            let tableHTML = '';
+            let regCount = 0;
+            snapshot.forEach((childSnapshot) => {
+                const user = childSnapshot.val();
+                const uid = childSnapshot.key;
+                regCount++;
+                
+                tableHTML += `
+                    <tr>
+                        <td><img src="${user.profilePic || 'default.jpg'}" width="50" class="rounded-circle"></td>
+                        <td>${user.email || user.username}</td>
+                        <td>***</td>
+                        <td>${user.status || 'Active'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="deactivateUser('${uid}')">Deactivate</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteUser('${uid}')">Delete</button>
+                            <button class="btn btn-sm btn-info" onclick="updateExpiry('${uid}')">Change Expiry</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            document.getElementById('userTableBody').innerHTML = tableHTML;
+            document.getElementById('regUserCount').innerText = regCount; // [cite: 43]
+        });
+
+        // Add specific Admin functions here (Delete, update, etc.)
+        window.deactivateUser = function(uid) {
+            update(ref(db, 'users/' + uid), { status: 'Deactoive' }); // [cite: 24, 45]
+            alert("User Deactivated");
+        }
+        window.deleteUser = function(uid) {
+            remove(ref(db, 'users/' + uid)); // [cite: 45]
+            alert("User Deleted. Unhe dobara signup karna paray ga."); // [cite: 46]
+        }
+    </script>
+</body>
+</html>

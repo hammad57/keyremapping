@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - Daily Task Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Placeholder for 8 templates */
+        .template-1 { background-color: #f8f9fa; color: #000; }
+        .template-2 { background-color: #343a40; color: #fff; }
+        /* Add CSS for remaining templates */
+    </style>
+</head>
+<body id="mainBody" class="template-1">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Daily Task Tracker</a>
+            <div class="d-flex">
+                <div class="dropdown">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown">
+                        Account Icon
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="Login/Signup.html">Login</a></li> <li><a class="dropdown-item" href="Login/Signup.html">Signup</a></li> <li><a class="dropdown-item" href="#" id="settingsBtn">Settings</a></li> <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="logoutBtn">Logout</a></li> </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">Subscription Packages</h2>
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="card shadow">
+                    <img src="pkg1_placeholder.jpg" class="card-img-top" alt="Pkg1">
+                    <div class="card-body">
+                        <h5 class="card-title">1st Package</h5>
+                        <button class="btn btn-success">Subscribe</button> </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow">
+                    <img src="pkg2_placeholder.jpg" class="card-img-top" alt="Pkg2"> <div class="card-body">
+                        <h5 class="card-title">2nd Package</h5>
+                        <button class="btn btn-success">Subscribe</button> </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow">
+                    <img src="pkg3_placeholder.jpg" class="card-img-top" alt="Pkg3"> <div class="card-body">
+                        <h5 class="card-title">3rd Package</h5>
+                        <button class="btn btn-success">Subscribe</button> </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-5">
+        <h3 class="mb-3">Admin Instructions & Posts</h3>
+        <div id="adminPostsSection">
+            </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCiiFr8NmPEsivfU6BFFLjQIQ5Uf-1UXVg", // [cite: 57]
+            authDomain: "dailytasktracker-1851b.firebaseapp.com", // [cite: 58]
+            databaseURL: "https://dailytasktracker-1851b-default-rtdb.firebaseio.com", // [cite: 59]
+            projectId: "dailytasktracker-1851b", // [cite: 60]
+            storageBucket: "dailytasktracker-1851b.firebasestorage.app", // [cite: 61]
+            messagingSenderId: "663287980512", // [cite: 62]
+            appId: "1:663287980512:web:0a352c41927e4e9f2fcb85" // [cite: 63]
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Check Login Status & Load Data
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('userMenu').innerText = user.email; // Show user email
+                // Load User Settings (Layout, Subscriptions) [cite: 21, 25, 26]
+                get(ref(db, 'users/' + user.uid)).then((snapshot) => {
+                    if (snapshot.exists()) {
+                        const userData = snapshot.val();
+                        if(userData.layout) {
+                            document.getElementById('mainBody').className = userData.layout; // Apply saved layout [cite: 25]
+                        }
+                        if(userData.status === 'Deactoive') { // [cite: 24]
+                           alert("Account is deactivated. Please appeal to Admin."); 
+                           // Appeal logic goes here
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('userMenu').innerText = "Account Icon";
+            }
+        });
+
+        // Logout Button Logic [cite: 19]
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            signOut(auth).then(() => {
+                window.location.reload(); // Returns to normal view [cite: 19]
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
