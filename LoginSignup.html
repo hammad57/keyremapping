@@ -2,40 +2,93 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Login / Signup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Signup - Daily Task Tracker</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; }
+        .auth-card { border-radius: 15px; border: none; }
+        .nav-tabs .nav-link { color: #495057; font-weight: 500; }
+        .nav-tabs .nav-link.active { font-weight: bold; color: #0d6efd; }
+    </style>
 </head>
-<body class="bg-light d-flex align-items-center vh-100">
+<body class="d-flex align-items-center justify-content-center vh-100">
+
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-4 bg-white p-4 rounded shadow">
-                <h3 class="text-center mb-4">Welcome to Platform</h3>
-                
-                <form id="authForm">
-                    <div class="mb-3">
-                        <label>Email / Username</label>
-                        <input type="email" id="email" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label>Password</label>
-                        <input type="password" id="password" class="form-control" required>
-                    </div>
-                    <button type="button" id="loginBtn" class="btn btn-primary w-100 mb-2">Login</button>
-                    <button type="button" id="signupBtn" class="btn btn-outline-primary w-100 mb-3">Signup</button>
-                </form>
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-lg auth-card p-4">
+                    <h3 class="text-center mb-4 text-primary fw-bold">Welcome Back!</h3>
+                    
+                    <ul class="nav nav-tabs nav-justified mb-4" id="authTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab">Login</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="signup-tab" data-bs-toggle="tab" data-bs-target="#signup" type="button" role="tab">Signup</button>
+                        </li>
+                    </ul>
 
-                <hr>
-                <button type="button" id="googleBtn" class="btn btn-danger w-100">Login / Signup with Google</button>
+                    <div class="tab-content" id="authTabsContent">
+                        
+                        <div class="tab-pane fade show active" id="login" role="tabpanel">
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Email address</label>
+                                    <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" required>
+                                </div>
+                                <button type="button" id="loginBtn" class="btn btn-primary w-100 mb-3 py-2 fw-bold">Login</button> </form>
+                        </div>
+
+                        <div class="tab-pane fade" id="signup" role="tabpanel">
+                            <form id="signupForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Username</label>
+                                    <input type="text" id="signupUsername" class="form-control" placeholder="Choose a username" required> </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email address</label>
+                                    <input type="email" id="signupEmail" class="form-control" placeholder="Enter email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Mobile Number</label>
+                                    <input type="tel" id="signupMobile" class="form-control" placeholder="Enter mobile number" required> </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Profile Picture (Optional)</label>
+                                    <input type="file" id="signupPic" class="form-control" accept="image/*"> </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" id="signupPassword" class="form-control" placeholder="Create a password" required> </div>
+                                <button type="button" id="signupBtn" class="btn btn-success w-100 mb-3 py-2 fw-bold">Create Account</button> </form>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <hr class="flex-grow-1">
+                        <span class="mx-2 text-muted">OR</span>
+                        <hr class="flex-grow-1">
+                    </div>
+
+                    <button type="button" id="googleBtn" class="btn btn-outline-danger w-100 py-2 fw-bold">
+                        <img src="https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg" alt="Google" width="20" class="me-2">
+                        Continue with Gmail </button>
+                </div>
             </div>
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref as dbRef, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
-        // Aapki Firebase Configuration 
+        // Aapki Firebase Configuration [cite: 56-65]
         const firebaseConfig = {
             apiKey: "AIzaSyCiiFr8NmPEsivfU6BFFLjQIQ5Uf-1UXVg", // [cite: 57]
             authDomain: "dailytasktracker-1851b.firebaseapp.com", // [cite: 58]
@@ -50,45 +103,79 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getDatabase(app);
+        const storage = getStorage(app);
         const provider = new GoogleAuthProvider();
 
-        // Signup Logic [cite: 17]
-        document.getElementById('signupBtn').addEventListener('click', () => {
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            createUserWithEmailAndPassword(auth, email, password).then((userCredential) => {
-                // Save to Database 
-                set(ref(db, 'users/' + userCredential.user.uid), {
+        // 1. Signup Logic (Username, Mobile, Password, Pic)
+        document.getElementById('signupBtn').addEventListener('click', async () => {
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const username = document.getElementById('signupUsername').value;
+            const mobile = document.getElementById('signupMobile').value;
+            const fileInput = document.getElementById('signupPic').files[0];
+
+            if(!email || !password || !username) {
+                alert("Please fill in all required fields.");
+                return;
+            }
+
+            try {
+                // Create User in Firebase Auth
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const uid = userCredential.user.uid;
+                let profilePicUrl = "";
+
+                // Upload Profile Picture if selected
+                if (fileInput) {
+                    const picRef = storageRef(storage, `profile_pictures/${uid}_${fileInput.name}`);
+                    await uploadBytes(picRef, fileInput);
+                    profilePicUrl = await getDownloadURL(picRef);
+                }
+
+                // Save data to Realtime Database [cite: 17]
+                await set(dbRef(db, 'users/' + uid), {
                     email: email,
+                    username: username, // [cite: 17]
+                    mobile: mobile, // [cite: 17]
+                    profilePic: profilePicUrl, // [cite: 17]
                     role: 'user',
-                    status: 'Active'
+                    status: 'Active',
+                    layout: 'template-1' // Default layout
                 });
-                alert("Signup Successful!");
+
+                alert("Signup Successful! Redirecting...");
                 window.location.href = "Index.html";
-            }).catch((error) => alert(error.message));
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
         });
 
-        // Login Logic [cite: 18]
+        // 2. Login Logic
         document.getElementById('loginBtn').addEventListener('click', () => {
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
             signInWithEmailAndPassword(auth, email, password).then(() => {
-                window.location.href = "Index.html";
-            }).catch((error) => alert(error.message));
+                window.location.href = "Index.html"; // Redirect to Index.html after login 
+            }).catch((error) => alert("Login Failed: " + error.message));
         });
 
-        // Google Signup/Login [cite: 16]
+        // 3. Google Signup / Login Logic [cite: 16]
         document.getElementById('googleBtn').addEventListener('click', () => {
             signInWithPopup(auth, provider).then((result) => {
-                set(ref(db, 'users/' + result.user.uid), {
+                const uid = result.user.uid;
+                
+                // Save/Update user data in Realtime Database [cite: 16]
+                set(dbRef(db, 'users/' + uid), {
                     email: result.user.email,
-                    name: result.user.displayName,
-                    profilePic: result.user.photoURL,
+                    username: result.user.displayName, // Gmail name mapped to username [cite: 16]
+                    profilePic: result.user.photoURL, // Gmail profile pic [cite: 16]
                     role: 'user',
                     status: 'Active'
                 });
+                
                 window.location.href = "Index.html";
-            }).catch((error) => alert(error.message));
+            }).catch((error) => alert("Google Auth Failed: " + error.message));
         });
     </script>
 </body>
